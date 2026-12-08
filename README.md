@@ -9,14 +9,19 @@ Entry for the [make.fun bounty "One-Shot TypeScript Prompt Formula"](https://mak
 ## The entry
 
 The reusable prompt formula a developer pastes to an AI coding agent to ship
-a clean, zero-bug TypeScript app in one shot. It pairs the field's
-proof-gated shipping chain — strict no-escape types, Result errors, verbatim
-gates, fix-rerun loop, proof table, API/UI/CLI variants — with proof
-integrity: the agent may never game its own gates (no editing tests,
-tsconfig or lint rules to force green, no `.skip`/`.todo`), must stop and
-ask instead of inventing APIs when done is ambiguous, must reproduce a red
-gate with a failing test before fixing it, and keeps logic deterministic
-with an injected clock/seed so green stays green.
+a clean, zero-bug TypeScript app in one shot. It casts the agent as a
+senior staff TS engineer and runs a proof-gated shipping chain: read the
+types and commands first, run baseline gates and record pre-existing
+failures, take the safest reading of anything ambiguous and keep building
+(never stall, never invent APIs), write strict types with every escape
+hatch banned and enforced by a grep=0 gate, cover the changed code with
+tests first (90/85 coverage, each test fails if the logic breaks), ship
+the smallest diff, then rerun every gate verbatim — typecheck, lint,
+test, build, grep=0 — fixing red gates at the root cause with a failing
+test first, never by weakening tests, tsconfig or lint rules. It closes
+with a machine-checkable proof table (command, exit code, last lines)
+plus files, assumptions and risks, and carries variants for APIs, UIs,
+CLIs and legacy codebases (no new violations).
 
 ## How it works
 
