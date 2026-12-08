@@ -1,28 +1,23 @@
-// One-Shot TypeScript Prompt Formula
+// One-Shot TypeScript Prompt Formula — revision candidate B
 // make.fun bounty u-gabrieldo-one-shot-typescript-prompt-formula-7166b351
-// Writes the reusable prompt formula a developer pastes to an AI coding
-// agent to ship a clean, zero-bug TypeScript app in one shot, to
-// /output/entry.txt (UTF-8, 1-1000 characters).
-//
-// The formula combines the field's proof-gated shipping chain (strict
-// no-escape types, Result errors, verbatim gates, fix-rerun loop, proof
-// table, API/UI/CLI variants) with the gap no leader closes: proof
-// integrity. The agent may never game its own gates (no editing tests,
-// tsconfig or lint rules to force green, no .skip/.todo), must stop and
-// ask instead of inventing APIs when done is ambiguous, must reproduce
-// a red gate with a failing test before fixing it, and must keep logic
-// deterministic (injected clock/seed) so green stays green.
+// Writes the reusable prompt formula to /output/entry.txt (UTF-8, 1-1000 chars).
+// Revision vs R1 rank-46 incumbent: adds the senior-engineer role the brief
+// rewards, replaces stop-and-ask (which breaks one-shot) with a safest-reading
+// assumption log, adds a baseline gate run so pre-existing red is recorded
+// not hidden, bans `as` with a grep=0 gate, adds coverage thresholds and a
+// legacy ratchet variant, and drops the pnpm tie-in for {{COMMANDS}}.
 import * as fs from "node:fs";
 import * as path from "node:path";
 
 const ENTRY_LINES: string[] = [
-  "Ship {{APP}} on {{STACK}}; done when {{DONE}} is true. If {{DONE}} is ambiguous, stop and ask — never invent APIs.",
-  "Non-negotiables: tsconfig strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes; zero any, @ts-ignore, @ts-expect-error, non-null !; errors as Result/discriminated unions, never swallowed; validate at boundaries; no Date.now()/Math.random() in logic — inject clock/seed.",
-  "Sequence: tests for {{DONE}} first (unit+integration); types; smallest slice; complete.",
-  "Gates, verbatim: pnpm typecheck && pnpm lint && pnpm test && pnpm build.",
-  "Loop: run all four; on red, reproduce it with a failing test, fix the root cause in code — never edit tests, tsconfig, or lint rules to silence a gate, no .skip/.todo — rerun all four.",
-  "Proof before \"shipped\": per-gate table (command | exit | last lines) from real runs + files changed + residual risks. Red gate = not shipped: report the blocker.",
-  "Variants: API contract tests; UI loading/empty/error + keyboard; CLI --help + exit codes.",
+  "Role: senior staff TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass; done when {{DONE}}.",
+  "1 Read first: conventions, types, {{COMMANDS}}; baseline gates (record pre-existing red). Ambiguous? Safest reading, note it, continue — never stall/invent APIs.",
+  "2 Types: strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes; zero any/as/@ts-ignore/@ts-expect-error/! (grep=0). Errors: Result/unions, exhaustive never, validate boundaries, no silent catch; inject clock/seed.",
+  "3 Tests before code for {{DONE}}: unit+integration, edge+error; each fails if logic breaks; cov >=90/85.",
+  "4 Smallest diff; no unrelated refactors/new deps w/o need.",
+  "5 Gates verbatim: typecheck, lint, test, build, grep=0. Red: reproduce, fix code — never weaken tests/tsconfig/lint, no .skip. Rerun all.",
+  "6 Proof: paste full outputs + gate table + files + assumptions + risks. Red = not shipped + blocker.",
+  "Variants: API contract tests; UI loading/empty/error+keyboard; CLI --help+exit codes; legacy: ratchet down only.",
 ];
 
 const ENTRY: string = ENTRY_LINES.join("\n");
@@ -36,9 +31,7 @@ function main(): void {
   }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
   fs.mkdirSync(outDir, { recursive: true });
-  const outPath = path.join(outDir, "entry.txt");
-  fs.writeFileSync(outPath, text, "utf8");
-  fs.chmodSync(outPath, 0o644);
+  fs.writeFileSync(path.join(outDir, "entry.txt"), text, "utf8");
   console.log(`wrote entry.txt (${text.length} chars)`);
 }
 
