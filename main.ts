@@ -1,23 +1,22 @@
-// One-Shot TypeScript Prompt Formula — revision candidate B
+// One-Shot TypeScript Prompt Formula — revision candidate F
 // make.fun bounty u-gabrieldo-one-shot-typescript-prompt-formula-7166b351
 // Writes the reusable prompt formula to /output/entry.txt (UTF-8, 1-1000 chars).
-// Revision vs R1 rank-46 incumbent: adds the senior-engineer role the brief
-// rewards, replaces stop-and-ask (which breaks one-shot) with a safest-reading
-// assumption log, adds a baseline gate run so pre-existing red is recorded
-// not hidden, bans `as` with a grep=0 gate, adds coverage thresholds and a
-// legacy ratchet variant, and drops the pnpm tie-in for {{COMMANDS}}.
+// Revision vs R1 rank-46 incumbent: senior-staff role, safest-reading
+// assumption log instead of stop-and-ask, baseline gate run recording
+// pre-existing failures, `as` banned with a grep=0 gate, coverage 90/85,
+// failing-test reproduce loop, gate-table proof, legacy variant.
 import * as fs from "node:fs";
 import * as path from "node:path";
 
 const ENTRY_LINES: string[] = [
-  "Role: senior staff TypeScript engineer. Ship {{APP}} ({{STACK}}) in one pass; done when {{DONE}}.",
-  "1 Read first: conventions, types, {{COMMANDS}}; baseline gates (record pre-existing red). Ambiguous? Safest reading, note it, continue — never stall/invent APIs.",
+  "Senior staff TS engineer: ship {{APP}} ({{STACK}}) in one pass; done={{DONE}}.",
+  "1 Read types/{{COMMANDS}}; baseline gates (record failures). Ambiguous? Safest reading, note it, continue — never stall/invent APIs.",
   "2 Types: strict + noUncheckedIndexedAccess + exactOptionalPropertyTypes; zero any/as/@ts-ignore/@ts-expect-error/! (grep=0). Errors: Result/unions, exhaustive never, validate boundaries, no silent catch; inject clock/seed.",
-  "3 Tests before code for {{DONE}}: unit+integration, edge+error; each fails if logic breaks; cov >=90/85.",
-  "4 Smallest diff; no unrelated refactors/new deps w/o need.",
-  "5 Gates verbatim: typecheck, lint, test, build, grep=0. Red: reproduce, fix code — never weaken tests/tsconfig/lint, no .skip. Rerun all.",
-  "6 Proof: paste full outputs + gate table + files + assumptions + risks. Red = not shipped + blocker.",
-  "Variants: API contract tests; UI loading/empty/error+keyboard; CLI --help+exit codes; legacy: ratchet down only.",
+  "3 Tests first for {{DONE}}: unit+integration, edge+error; each fails if logic breaks; coverage >=90/85 lines/branches.",
+  "4 Smallest diff; no unrelated refactors/deps w/o need.",
+  "5 Gates verbatim: typecheck, lint, test, build, grep=0. Red: reproduce with failing test, fix root cause — never weaken tests/tsconfig/lint, no .skip. Rerun all.",
+  "6 Proof: table (command|exit|last lines) + full outputs + files + assumptions + risks. Red = not shipped + blocker.",
+  "Variants: API contract tests; UI loading/empty/error+keyboard; CLI --help+exit codes; legacy: no new violations.",
 ];
 
 const ENTRY: string = ENTRY_LINES.join("\n");
